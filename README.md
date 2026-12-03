@@ -1,17 +1,57 @@
 # petcare
 
-A new Flutter project.
+## Struktur Database (PDM)
 
-## Getting Started
+Database lokal memakai SQLite (sqflite) dengan **3 tabel** dan **2 relasi one-to-many**.
 
-This project is a starting point for a Flutter application.
+### Tabel `jenis_hewan`
 
-A few resources to get you started if this is your first Flutter project:
+Tabel master (data awal / seed).
 
-- [Learn Flutter](https://docs.flutter.dev/get-started/learn-flutter)
-- [Write your first Flutter app](https://docs.flutter.dev/get-started/codelab)
-- [Flutter learning resources](https://docs.flutter.dev/reference/learning-resources)
+| Kolom | Tipe | Kunci | Keterangan |
+|---|---|---|---|
+| `id_jenis` | INTEGER | PK | Autoincrement |
+| `nama_jenis` | TEXT | - | NOT NULL, UNIQUE |
 
-For help getting started with Flutter development, view the
-[online documentation](https://docs.flutter.dev/), which offers tutorials,
-samples, guidance on mobile development, and a full API reference.
+### Tabel `hewan`
+
+Entitas utama (CRUD).
+
+| Kolom | Tipe | Kunci | Keterangan |
+|---|---|---|---|
+| `id_hewan` | INTEGER | PK | Autoincrement |
+| `id_jenis` | INTEGER | FK | NOT NULL, mengacu ke `jenis_hewan.id_jenis` |
+| `nama` | TEXT | - | NOT NULL |
+| `ras` | TEXT | - | Boleh kosong |
+| `tanggal_lahir` | TEXT | - | NOT NULL, format `YYYY-MM-DD` |
+| `jenis_kelamin` | TEXT | - | Jantan / Betina |
+| `berat` | REAL | - | Dalam kg, boleh kosong |
+| `catatan` | TEXT | - | Boleh kosong |
+
+### Tabel `jadwal_perawatan`
+
+Jadwal vaksinasi dan pemeriksaan.
+
+| Kolom | Tipe | Kunci | Keterangan |
+|---|---|---|---|
+| `id_jadwal` | INTEGER | PK | Autoincrement |
+| `id_hewan` | INTEGER | FK | ON DELETE CASCADE, mengacu ke `hewan.id_hewan` |
+| `jenis_perawatan` | TEXT | - | NOT NULL |
+| `tanggal` | TEXT | - | NOT NULL, format `YYYY-MM-DD` |
+| `catatan` | TEXT | - | Boleh kosong |
+| `selesai` | INTEGER | - | 0 = belum, 1 = sudah |
+
+### Relasi Antar Tabel
+
+| Relasi | Kardinalitas | Keterangan |
+|---|---|---|
+| `jenis_hewan` memiliki `hewan` | 1 : N | Satu jenis dimiliki banyak hewan. Setiap hewan tepat satu jenis. |
+| `hewan` punya `jadwal_perawatan` | 1 : N | Satu hewan bisa punya banyak jadwal atau belum punya sama sekali. Setiap jadwal tepat satu hewan. |
+
+### Catatan Penting
+
+- **PK** = Primary Key, **FK** = Foreign Key.
+- Menghapus hewan otomatis menghapus jadwalnya (`ON DELETE CASCADE`). Diaktifkan dengan `PRAGMA foreign_keys = ON` di `onConfigure`.
+- Status jadwal (Akan datang / Terlewat / Selesai) **tidak disimpan di database**, tetapi dihitung di ViewModel dari kolom `tanggal` dan `selesai`.
+- Riwayat perawatan adalah `jadwal_perawatan` dengan `selesai = 1`, sehingga tidak perlu tabel tambahan.
+- Tanggal disimpan sebagai `TEXT` (`YYYY-MM-DD`) dan boolean sebagai `INTEGER` 0/1, karena SQLite tidak punya tipe DATE dan BOOLEAN.
