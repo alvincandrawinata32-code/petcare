@@ -55,3 +55,8 @@ Jadwal vaksinasi dan pemeriksaan.
 - Status jadwal (Akan datang / Terlewat / Selesai) **tidak disimpan di database**, tetapi dihitung di ViewModel dari kolom `tanggal` dan `selesai`.
 - Riwayat perawatan adalah `jadwal_perawatan` dengan `selesai = 1`, sehingga tidak perlu tabel tambahan.
 - Tanggal disimpan sebagai `TEXT` (`YYYY-MM-DD`) dan boolean sebagai `INTEGER` 0/1, karena SQLite tidak punya tipe DATE dan BOOLEAN.
+
+
+### View
+- View adalah bagian yang digunakan untuk menampilkan antarmuka yang digunakan oleh pengguna untuk berkomunikasi dengan sistem.
+- Pemanggilan atau penggunaan data tidak boleh langsung menuju ke bagian database, tetapi harus memanggil bagian dari ViewModel. Hal tersebut bertujuan untuk memisahkan tanggung jawab yang mencegah kebocoran memori, menjaga data tetap aman saat layar berubah, serta mempermudah dalam proses pengujian sistem.
