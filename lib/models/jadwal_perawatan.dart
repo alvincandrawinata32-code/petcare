@@ -32,7 +32,7 @@ class JadwalPerawatan {
     idJadwal: map['id_jadwal'] as int?,
     idHewan: map['id_hewan'] as int,
     jenisPerawatan: map['jenis_perawatan'] as String,
-    tanggal: DateTime.parse(map['tanggal']) as DateTime,
+    tanggal: DateTime.parse(map['tanggal'] as String),
     catatan: map['catatan'] as String?,
     selesai: map['selesai'] as int == 1,
    );
