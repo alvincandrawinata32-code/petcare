@@ -1,10 +1,9 @@
-﻿# AI Usage Log - [Nama Anggota] - Peran 1: Model & Data
+﻿# AI Usage Log - [Zhaara Fitrahayu] - Peran 1: Model & Data
 
-Kelompok: ...
+Kelompok: 2
 
 | No | Tanggal | Tools AI | Prompt (ringkas) | Hasil dipakai? | Perubahan yang saya lakukan & alasannya |
-|----|---------|----------|------------------|----------------|------------------------------------------|
-| 1 | | | | | |
+| 1 | 12/6/2026 | Claude | Kegunaan copyWith yang terdapat pada model hewan dan jadwal_perawatan | `Hewan copyWith({int? idHewan})` Ya dipahami & dipakai | copyWith membuat salinan objek dengan sebagian field diganti. Field yang diganti hanya idHewan, karena idHewan belum ada saat objek dibuat dari form dan baru dibuat oleh database saat data disimpan. Karena semua field bersifat final (tidak bisa diubah langsung), maka dibuat salinan objek yang sudah dipasangi idHewan. Ini dipakai di tambahHewan pada FakeRepository |
 
 ## Refleksi singkat
 - Bagian yang paling banyak dibantu AI:
