@@ -10,12 +10,12 @@ class FakeRepository
       bool simulasiError = false;
 
       final List<JenisHewan> _jenis = [
-        JenisHewan(idJenis: 1, namaJenis: 'Kucing'),
-        JenisHewan(idJenis: 2, namaJenis: 'Anjing'),
-        JenisHewan(idJenis: 3, namaJenis: 'Burung'),
-        JenisHewan(idJenis: 4, namaJenis: 'Ikan'),
-        JenisHewan(idJenis: 5, namaJenis: 'Reptil'),
-        JenisHewan(idJenis: 6, namaJenis: 'Hamster'),
+        JenisHewan(idJenis: 1, namaJenis: 'Ayam'),
+        JenisHewan(idJenis: 2, namaJenis: 'Sapi'),
+        JenisHewan(idJenis: 3, namaJenis: 'Kambing'),
+        JenisHewan(idJenis: 4, namaJenis: 'Kucing'),
+        JenisHewan(idJenis: 5, namaJenis: 'Anjing'),
+        JenisHewan(idJenis: 6, namaJenis: 'Bebek'),
       ];
 
       final List<Hewan> _hewan = [];
@@ -56,7 +56,7 @@ class FakeRepository
       Future<void> updateHewan(Hewan hewan) async {
         _cekError();
         final index = _hewan.indexWhere((h) => h.idHewan == hewan.idHewan);
-        if (index != -1) throw Exception('Hewan tidak ditemukan');
+        if (index == -1) throw Exception('Hewan tidak ditemukan');
         _hewan[index] = hewan;
       }
 
@@ -87,7 +87,7 @@ class FakeRepository
       Future<void> updateJadwal(JadwalPerawatan jadwal) async {
         _cekError();
         final index = _jadwal.indexWhere((j) => j.idJadwal == jadwal.idJadwal);
-        if (index != -1) throw Exception('Jadwal tidak ditemukan');
+        if (index == -1) throw Exception('Jadwal tidak ditemukan');
         _jadwal[index] = jadwal;
       }
 
