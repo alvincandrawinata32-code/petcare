@@ -17,9 +17,9 @@ class KartuHewan extends StatelessWidget{
   final String nama;
   final String jenis;
   final String ras;
-  final DateUtils tanggalLahir;
-  final Enum jenisKelamin;
-  final double berat;
+  final String tanggalLahir;
+  final String jenisKelamin;
+  final String berat;
   final String catatan;
   final VoidCallback onUbah;
   final VoidCallback onHapus;
@@ -39,8 +39,8 @@ class KartuHewan extends StatelessWidget{
                   Text(nama, style: const TextStyle(fontWeight: FontWeight.bold)),
                   Text(jenis),
                   Text(ras),
-                  Text(tanggalLahir.toString()),
-                  Text(jenisKelamin.toString()),
+                  Text(tanggalLahir),
+                  Text(jenisKelamin),
                   Text(berat.toString()),
                   Text(catatan),
                 ],
