@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
-
+//import '../widgets/kartu_jadwal.dart';
 import "../widgets/kartu_statistik.dart";
+import 'daftar_hewan_screens.dart';
+import 'form_hewan_screens.dart';
 
 class DashboardScreen extends StatefulWidget {
     const DashboardScreen({
@@ -14,19 +16,57 @@ class DashboardScreen extends StatefulWidget {
 class _DashboardScreenState extends State<DashboardScreen> {
     @override
     Widget build(BuildContext contest){
-        return Scaffold(
+      return Scaffold(
         appBar: AppBar(
-            actions: [],
-            title: const Text('Dashboard'),
+          title: const Text('Hewan Peliharaanku'),
         ),
-        body: ListView(
-            addAutomaticKeepAlives: true,
-            children: const <Widget>[
-                KartuStatistik(judul: 'Total Pets', nilai: '0'),
-                KartuStatistik(judul: 'Total belum divaksinasi', nilai: '0'),
-            ]
+        body: SingleChildScrollView(
+          padding: const EdgeInsets.all(16),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              const Row(
+                children: [
+                  Expanded(child: KartuStatistik(judul: 'Peliharaan Saya', nilai: '0')),
+                  Expanded(child: KartuStatistik(judul: 'Belum Perawatan', nilai: '0')),
+                  SizedBox(width: 10),
+                ],
+              ),
+              const SizedBox(height: 20),
+              ElevatedButton.icon(
+                icon: const Icon(Icons.pets),
+                onPressed: () => Navigator.push(
+                  context,
+                  MaterialPageRoute(builder: (_) => const DaftarHewanScreens()),
+                ), 
+                label: const Text('Lihat Semua Peliharaan'),
+              ),
+              const SizedBox(height: 8),
+              OutlinedButton.icon(
+                icon: const Icon(Icons.add),
+                onPressed:() => Navigator.push(
+                  context,
+                  MaterialPageRoute(builder: (_) => const FormHewanScreens()),
+                ), 
+                label: const Text('Tambah Hewan Peliharaan'),
+              ),
+              const SizedBox(height: 20),
+              const Text('Pengingat Jadwal Pemeriksaan',
+              style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold)
+              ),
+              const SizedBox(height: 8),
+            // const KartuJadwal(
+            //   nama: 'Mochi', 
+            //   tanggal: '2 Desember', 
+            //   jam: '07.00 WIB', 
+            //   catatan: 'Perawatan Rutinan', 
+            //   onUbah: onUbah, 
+            //   onHapus: onHapus
+            // ),
+            ],
+          ),
         ),
-        );
+      );
     }
 }
 
