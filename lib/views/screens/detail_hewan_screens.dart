@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import '../widgets/kartu_jadwal.dart';
+//import '../widgets/kartu_jadwal.dart';
 import '../widgets/kartu_hapus.dart';
 import 'form_hewan_screens.dart';
 import 'form_jadwal_screens.dart';
@@ -48,7 +48,7 @@ class DetailHewanScreens extends StatelessWidget{
                   children: [
                     Text('Jenis/Ras: ${dataHewan['jenis'] ?? '-'}'),
                     const SizedBox(height: 6),
-                    Text('Umur: ${dataHewan['umur'] ?? '-'}'),
+                    Text('Tanggal Lahir: ${dataHewan['tanggal'] ?? '-'}'),
                     const SizedBox(height: 6),
                     Text('Berat Badan: ${dataHewan['berat'] ?? '-'}'),
                     const SizedBox(height: 6),
@@ -77,6 +77,14 @@ class DetailHewanScreens extends StatelessWidget{
                 ),
               ],
             ),
+            // const KartuJadwal(
+            //   nama: 'Mochi', 
+            //   tanggal: '2 Desember', 
+            //   jam: '07.00 WIB', 
+            //   catatan: 'Perawatan Rutinan', 
+            //   onUbah: onUbah, 
+            //   onHapus: onHapus
+            // ),
           ],
         ),
       ),
