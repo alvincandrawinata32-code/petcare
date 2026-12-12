@@ -11,7 +11,9 @@ class FormHewanScreens extends StatefulWidget{
 class _FormHewanScreensState extends State<FormHewanScreens>{
   final TextEditingController _namaHewanController = TextEditingController();
   final TextEditingController _jenisHewanController = TextEditingController();
-  final TextEditingController _umurHewanController = TextEditingController();
+  final TextEditingController _rasHewanController = TextEditingController();
+  final TextEditingController _tanggalLahirHewanController = TextEditingController();
+  final TextEditingController _jenisKelaminHewanController = TextEditingController();
   final TextEditingController _beratHewanController = TextEditingController();
   final TextEditingController _catatanHewanController = TextEditingController();
 
@@ -21,7 +23,9 @@ class _FormHewanScreensState extends State<FormHewanScreens>{
     if(widget.EditHewan != null){
       _namaHewanController.text = widget.EditHewan!['nama']??'';
       _jenisHewanController.text = widget.EditHewan!['jenis']??'';
-      _umurHewanController.text = widget.EditHewan!['umur']??'';
+      _rasHewanController.text = widget.EditHewan!['umur']??'';
+      _tanggalLahirHewanController.text = widget.EditHewan!['tanggal lahir']??'';
+      _jenisKelaminHewanController.text = widget.EditHewan!['jenis kelamin']??'';
       _beratHewanController.text = widget.EditHewan!['berat']??'';
       _catatanHewanController.text = widget.EditHewan!['catatan']??'';
     }
@@ -31,7 +35,9 @@ class _FormHewanScreensState extends State<FormHewanScreens>{
   void dispose(){
     _namaHewanController.dispose();
     _jenisHewanController.dispose();
-    _umurHewanController.dispose();
+    _rasHewanController.dispose();
+    _tanggalLahirHewanController.dispose();
+    _jenisKelaminHewanController.dispose();
     _beratHewanController.dispose();
     _catatanHewanController.dispose();
     super.dispose();
@@ -69,9 +75,21 @@ class _FormHewanScreensState extends State<FormHewanScreens>{
               ),
             ),
             TextField(
-              controller: _umurHewanController,
+              controller: _rasHewanController,
               decoration: const InputDecoration(
-                labelText: 'Umur Hewan',
+                labelText: 'Ras Hewan',
+              ),
+            ),
+            TextField(
+              controller: _tanggalLahirHewanController,
+              decoration: InputDecoration(
+                labelText: 'Tanggal Lahir',
+              ),
+            ),
+            TextField(
+              controller: _jenisKelaminHewanController,
+              decoration: InputDecoration(
+                labelText: 'Jenis Kelamin',
               ),
             ),
             TextField(
