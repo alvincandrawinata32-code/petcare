@@ -14,7 +14,7 @@ class DaftarHewanScreens extends StatefulWidget {
 
 class _DaftarHewanScreensState extends State<DaftarHewanScreens> {
   // [NANTI DIGANTI VIEWMODEL] Dummy data menggunakan KotakKunjungan asli
-  List<KotakKunjungan> _daftarKotak = [
+  final List<KotakKunjungan> _daftarKotak = [
     const KotakKunjungan(
       idJadwal: 1,
       idHewan: 1,

@@ -1,8 +1,8 @@
 import 'package:flutter/material.dart';
 
 class FormJadwalScreens extends StatefulWidget{
-  final Map<String, dynamic>? EditJadwal;
-  const FormJadwalScreens({super.key, this.EditJadwal});
+  final Map<String, dynamic>? editJadwal;
+  const FormJadwalScreens({super.key, this.editJadwal});
 
   @override
   State<FormJadwalScreens> createState() => _FormJadwalScreensState(); 
@@ -12,17 +12,17 @@ class _FormJadwalScreensState extends State<FormJadwalScreens>{
   final _formKey = GlobalKey<FormState>();
   final TextEditingController _namaJadwalController = TextEditingController();
   final TextEditingController _tanggalJadwalController = TextEditingController();
-  final TextEditingController _KeperluanJadwalController = TextEditingController();
+  final TextEditingController _keperluanJadwalController = TextEditingController();
   final TextEditingController _catatanJadwalController = TextEditingController();
 
   @override
   void initState(){
     super.initState();
-    if(widget.EditJadwal != null){
-      _namaJadwalController.text = widget.EditJadwal!['nama']??'';
-      _tanggalJadwalController.text = widget.EditJadwal!['tanggal']??'';
-      _KeperluanJadwalController.text = widget.EditJadwal!['keperluan']??'';
-      _catatanJadwalController.text = widget.EditJadwal!['catatan']??'';
+    if(widget.editJadwal != null){
+      _namaJadwalController.text = widget.editJadwal!['nama']??'';
+      _tanggalJadwalController.text = widget.editJadwal!['tanggal']??'';
+      _keperluanJadwalController.text = widget.editJadwal!['keperluan']??'';
+      _catatanJadwalController.text = widget.editJadwal!['catatan']??'';
     }
   }
 
@@ -30,7 +30,7 @@ class _FormJadwalScreensState extends State<FormJadwalScreens>{
   void dispose(){
     _namaJadwalController.dispose();
     _tanggalJadwalController.dispose();
-    _KeperluanJadwalController.dispose();
+    _keperluanJadwalController.dispose();
     _catatanJadwalController.dispose();
     super.dispose();
   }
@@ -74,7 +74,7 @@ class _FormJadwalScreensState extends State<FormJadwalScreens>{
               ),
               const SizedBox(height: 12),
               TextFormField(
-                controller: _KeperluanJadwalController,
+                controller: _keperluanJadwalController,
                 maxLines: 3,
                 decoration: const InputDecoration(
                   labelText: 'Keperluan Perawatan (ex. Vaksin, Grooming, Cek Rutin)',
