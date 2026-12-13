@@ -4,6 +4,7 @@ Future<void> tampilkanHapus({
   required BuildContext context,
   required String title,
   required String content,
+  required VoidCallback onConfirm,
 }){
   return showDialog(
     context: context,
@@ -21,6 +22,7 @@ Future<void> tampilkanHapus({
         TextButton(
           onPressed: (){
             Navigator.of(context).pop();
+            onConfirm;
           },
           child: const Text('Hapus'),
         ),
