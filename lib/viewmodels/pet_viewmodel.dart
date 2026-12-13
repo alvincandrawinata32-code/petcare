@@ -6,6 +6,7 @@ import '../data/repositories/jenis_repository.dart';
 import '../models/hewan.dart';
 import '../models/jadwal_perawatan.dart';
 import '../models/jenis_hewan.dart';
+import 'konversi_form.dart';
 import 'kotak_kunjungan.dart';
 import 'penyusun_kotak.dart';
 import 'validasi_pet.dart';
@@ -21,13 +22,19 @@ class PetViewModel extends ChangeNotifier {
     required JenisRepository jenisRepo,
     required HewanRepository hewanRepo,
     required JadwalRepository jadwalRepo,
+    DateTime Function()? jam,
   })  : _jenisRepo = jenisRepo,
         _hewanRepo = hewanRepo,
-        _jadwalRepo = jadwalRepo;
+        _jadwalRepo = jadwalRepo,
+        _jam = jam ?? DateTime.now;
 
   final JenisRepository _jenisRepo;
   final HewanRepository _hewanRepo;
   final JadwalRepository _jadwalRepo;
+
+  // Sumber "hari ini". Di aplikasi asli otomatis tanggal sekarang,
+  // di test diisi tanggal tetap supaya hasilnya selalu sama.
+  final DateTime Function() _jam;
 
   // ---- 9 state (+ 1 pelengkap). View cuma baca lewat getter di bawah. ----
   StatusLayar _statusLayar = StatusLayar.awal; // 1
@@ -77,8 +84,6 @@ class PetViewModel extends ChangeNotifier {
 
     try {
       await _ambilData();
-      _statusLayar =
-          _daftarKotak.isEmpty ? StatusLayar.kosong : StatusLayar.sukses;
     } catch (e) {
       debugPrint('Gagal memuat data: $e');
       _statusLayar = StatusLayar.galat;
@@ -87,9 +92,9 @@ class PetViewModel extends ChangeNotifier {
     _beritahu();
   }
 
-  // Mengambil tiga daftar dari repository lalu menyambungnya jadi kotak.
-  // Tidak mengubah status layar, jadi aksi lain (tambah, hapus, dll) bisa
-  // memakainya tanpa layar berkedip jadi loading. Kalau gagal, melempar error.
+  // Mengambil tiga daftar dari repository, menyambungnya jadi kotak, lalu
+  // menentukan status layar (kosong atau sukses). Tidak memberi tahu View,
+  // pemanggilnya yang melakukan itu. Kalau gagal, melempar error.
   Future<void> _ambilData() async {
     final List<JenisHewan> jenis = await _jenisRepo.getAllJenis();
     final List<Hewan> hewan = await _hewanRepo.getAllHewan();
@@ -101,6 +106,8 @@ class PetViewModel extends ChangeNotifier {
       daftarJadwal: jadwal,
       daftarJenis: jenis,
     );
+    _statusLayar =
+        _daftarKotak.isEmpty ? StatusLayar.kosong : StatusLayar.sukses;
     _segarkanKotakTerpilih();
   }
 
@@ -117,6 +124,133 @@ class PetViewModel extends ChangeNotifier {
       }
     }
     _kotakTerpilih = baru;
+  }
+
+  // Dipakai setelah aksi berhasil menyimpan. Kalau penyegaran gagal, data
+  // sudah terlanjur tersimpan, jadi cukup kasih tahu lewat pesan aksi.
+  Future<void> _segarkanSetelahAksi() async {
+    try {
+      await _ambilData();
+    } catch (e) {
+      debugPrint('Gagal menyegarkan daftar setelah aksi: $e');
+      _pesanGalatAksi =
+          'Data tersimpan, tetapi daftar gagal diperbarui. Muat ulang halaman.';
+    }
+  }
+
+  // ---- Tambah ----
+
+  // Tombol Simpan di form Tambah. Urutannya:
+  // validasi -> simpan hewan (dapat id) -> simpan jadwal -> segarkan daftar.
+  // Kalau jadwal gagal, hewan yang barusan tersimpan dibatalkan (rollback).
+  Future<bool> tambah({
+    required String nama,
+    required int? idJenis,
+    required String? jenisKelamin,
+    required String usiaTeks,
+    required String rasTeks,
+    required String beratTeks,
+    required String deskripsiTeks,
+    required String jenisPerawatan,
+    required DateTime? tanggal,
+  }) async {
+    // Cegah dobel tekan: kalau masih menyimpan, abaikan.
+    if (_sedangMenyimpan) return false;
+
+    // 1. Validasi
+    final Map<BidangForm, String> galat = ValidasiPet.validasiForm(
+      nama: nama,
+      idJenis: idJenis,
+      jenisKelamin: jenisKelamin,
+      usiaTeks: usiaTeks,
+      beratTeks: beratTeks,
+      jenisPerawatan: jenisPerawatan,
+      tanggal: tanggal,
+      hariIni: _jam(),
+      cekTanggalMasaLalu: true,
+    );
+    if (galat.isNotEmpty) {
+      _galatBidang = galat;
+      _hasilSimpan = HasilSimpan.belum;
+      _pesanGagalSimpan = null;
+      _beritahu();
+      return false;
+    }
+
+    // 2. Siapkan data. Sampai sini semua kolom wajib pasti terisi,
+    // jadi tanda ! di bawah aman.
+    final Hewan hewan = Hewan(
+      idJenis: idJenis!,
+      nama: nama.trim(),
+      ras: KonversiForm.teksOpsional(rasTeks),
+      usiaBulan: KonversiForm.bacaUsia(usiaTeks),
+      jenisKelamin: jenisKelamin!,
+      berat: KonversiForm.bacaBerat(beratTeks),
+      deskripsi: KonversiForm.teksOpsional(deskripsiTeks),
+    );
+    final DateTime tanggalBersih =
+        DateTime(tanggal!.year, tanggal.month, tanggal.day); // buang jam
+
+    _galatBidang = const <BidangForm, String>{};
+    _hasilSimpan = HasilSimpan.belum;
+    _pesanGagalSimpan = null;
+    _sedangMenyimpan = true;
+    _beritahu();
+
+    // 3. Simpan hewan dulu supaya dapat id_hewan.
+    final int idHewan;
+    try {
+      idHewan = await _hewanRepo.insertHewan(hewan);
+    } catch (e) {
+      debugPrint('Gagal menyimpan hewan: $e');
+      _akhiriSimpan(berhasil: false, pesan: 'Data gagal disimpan. Coba lagi.');
+      return false;
+    }
+
+    // 4. Simpan jadwal. Kalau gagal, batalkan hewan tadi.
+    try {
+      await _jadwalRepo.insertJadwal(JadwalPerawatan(
+        idHewan: idHewan,
+        jenisPerawatan: jenisPerawatan.trim(),
+        tanggal: tanggalBersih,
+      ));
+    } catch (e) {
+      debugPrint('Gagal menyimpan jadwal: $e');
+      final bool bersih = await _batalkanHewan(idHewan);
+      _akhiriSimpan(
+        berhasil: false,
+        pesan: bersih
+            ? 'Data gagal disimpan. Coba lagi.'
+            : 'Data gagal disimpan dan sisa data belum bisa dibersihkan. '
+                'Muat ulang aplikasi.',
+      );
+      return false;
+    }
+
+    // 5. Berhasil: segarkan daftar lalu kabari View.
+    await _segarkanSetelahAksi();
+    _akhiriSimpan(berhasil: true);
+    return true;
+  }
+
+  // Menghapus hewan yang sudah terlanjur tersimpan (jadwalnya ikut terhapus
+  // oleh repository). Mengembalikan false kalau pembatalannya sendiri gagal.
+  Future<bool> _batalkanHewan(int idHewan) async {
+    try {
+      await _hewanRepo.deleteHewan(idHewan);
+      return true;
+    } catch (e) {
+      debugPrint('Rollback gagal: $e');
+      return false;
+    }
+  }
+
+  // Menutup proses simpan: matikan loading, isi hasil, lalu kabari View.
+  void _akhiriSimpan({required bool berhasil, String? pesan}) {
+    _sedangMenyimpan = false;
+    _hasilSimpan = berhasil ? HasilSimpan.berhasil : HasilSimpan.gagal;
+    _pesanGagalSimpan = berhasil ? null : pesan;
+    _beritahu();
   }
 
   // ---- Pendukung ----
