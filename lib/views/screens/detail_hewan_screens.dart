@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 //import '../widgets/kartu_jadwal.dart';
-import '../widgets/kartu_hapus.dart';
+//import '../widgets/kartu_hapus.dart';
 import 'form_hewan_screens.dart';
 import 'form_jadwal_screens.dart';
 
@@ -24,15 +24,15 @@ class DetailHewanScreens extends StatelessWidget{
               MaterialPageRoute(builder: (_) => FormHewanScreens(EditHewan: dataHewan,)),
             ), 
           ),
-          IconButton(
-            icon: const Icon(Icons.delete),
-            onPressed: () => tampilkanHapus(
-              context: context, 
-              title: 'Hapus Hewan Peliharaan', 
-              content: dataHewan['nama'] ?? 'peliharaan', 
-              onConfirm: () => Navigator.pop(context),
-            ), 
-          ),
+          // IconButton(
+          //   icon: const Icon(Icons.delete),
+          //   onPressed: () => tampilkanHapus(
+          //     context: context, 
+          //     title: 'Hapus Hewan Peliharaan', 
+          //     content: dataHewan['nama'] ?? 'peliharaan', 
+          //     onConfirm: () => Navigator.pop(context),
+          //   ), 
+          // ),
         ],
       ),
       body: SingleChildScrollView(

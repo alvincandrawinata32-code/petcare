@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import '../widgets/kartu_hewan.dart';
-import '../widgets/kartu_hapus.dart';
+//import '../widgets/kartu_hapus.dart';
 import 'detail_hewan_screens.dart';
 import 'form_hewan_screens.dart';
 
@@ -38,29 +38,29 @@ class DaftarHewanScreens extends StatelessWidget{
         itemCount: dataSementara.length,
         itemBuilder: (context, index){
           final hewan = dataSementara[index];
-          return KartuHewan(
-            nama: hewan['nama']!, 
-            jenis: hewan['jenis']!, 
-            ras: hewan['ras']!, 
-            tanggalLahir: hewan['tanggal lahir']!, 
-            jenisKelamin: hewan['jenis Kelamin']!, 
-            berat: hewan['berat']!, 
-            catatan: hewan['catatan']!, 
-            onUbah: () => Navigator.push(
-              context,
-              MaterialPageRoute(builder: (_) => DetailHewanScreens(dataHewan: hewan)),
-            ), 
-            onHapus: () => tampilkanHapus(
-              context: context, 
-              title: hewan['nama']!, 
-              content: hewan['jenis']!, 
-              onConfirm: (){
-                ScaffoldMessenger.of(context).showSnackBar(
-                  SnackBar(content: Text('${hewan['nama']} berhasil dihapus')),
-                );
-              },
-            ),
-          );
+          // return KartuHewan(
+          //   nama: hewan['nama']!, 
+          //   jenis: hewan['jenis']!, 
+          //   ras: hewan['ras']!, 
+          //   tanggalLahir: hewan['tanggal lahir']!, 
+          //   jenisKelamin: hewan['jenis Kelamin']!, 
+          //   berat: hewan['berat']!, 
+          //   catatan: hewan['catatan']!, 
+          //   onUbah: () => Navigator.push(
+          //     context,
+          //     MaterialPageRoute(builder: (_) => DetailHewanScreens(dataHewan: hewan)),
+          //   ), 
+          //   // onHapus: () => tampilkanHapus(
+          //   //   context: context, 
+          //   //   title: hewan['nama']!, 
+          //   //   content: hewan['jenis']!, 
+          //   //   onConfirm: (){
+          //   //     ScaffoldMessenger.of(context).showSnackBar(
+          //   //       SnackBar(content: Text('${hewan['nama']} berhasil dihapus')),
+          //   //     );
+          //   //   },
+          //   // ),
+          // );
         },
       ),
       floatingActionButton: FloatingActionButton(
