@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 import '../../viewmodels/kotak_kunjungan.dart';
 import '../../viewmodels/validasi_pet.dart';
 
-class FormHewanScreens extends StatefulWidget{
+class FormHewanScreens extends StatefulWidget {
   final KotakKunjungan? kotakEdit;
   const FormHewanScreens({super.key, this.kotakEdit});
 
@@ -10,7 +10,7 @@ class FormHewanScreens extends StatefulWidget{
   State<FormHewanScreens> createState() => _FormHewanScreensState();
 }
 
-class _FormHewanScreensState extends State<FormHewanScreens>{
+class _FormHewanScreensState extends State<FormHewanScreens> {
   final _namaHewanController = TextEditingController();
   final _rasHewanController = TextEditingController();
   final _usiaHewanController = TextEditingController();
@@ -23,26 +23,27 @@ class _FormHewanScreensState extends State<FormHewanScreens>{
   String? _jenisKelaminTerpilih;
   DateTime? _tanggalTerpilih;
 
-  //Data Dummy 
-  final List<Map<String, dynamic>> _dummyDaftarJenis =[
+  // Data Dummy (nanti diganti ViewModel)
+  final List<Map<String, dynamic>> _dummyDaftarJenis = [
     {'id': 1, 'nama': 'Kucing'},
     {'id': 2, 'nama': 'Anjing'},
     {'id': 3, 'nama': 'Kelinci'},
   ];
   Map<BidangForm, String> _galatBidang = {};
-  final bool _sedangMenimpan = false;
+  final bool _sedangMenyimpan = false;
 
   @override
-  void initState(){
+  void initState() {
     super.initState();
     final editHewan = widget.kotakEdit;
-    if(editHewan != null){
+    if (editHewan != null) {
       _namaHewanController.text = editHewan.nama;
       _idJenisTerpilih = editHewan.idJenis;
       _jenisKelaminTerpilih = editHewan.jenisKelamin;
       _usiaHewanController.text = editHewan.usiaBulan.toString();
       _rasHewanController.text = editHewan.ras ?? '';
-      _beratHewanController.text = editHewan.berat != null ? editHewan.berat.toString() : '';
+      _beratHewanController.text =
+          editHewan.berat != null ? editHewan.berat.toString() : '';
       _deskripsiHewanController.text = editHewan.deskripsi ?? '';
       _jenisPerawatanHewanController.text = editHewan.jenisPerawatan;
       _tanggalTerpilih = DateTime.tryParse(editHewan.tanggal);
@@ -51,7 +52,7 @@ class _FormHewanScreensState extends State<FormHewanScreens>{
   }
 
   @override
-  void dispose(){
+  void dispose() {
     _namaHewanController.dispose();
     _rasHewanController.dispose();
     _usiaHewanController.dispose();
@@ -62,39 +63,39 @@ class _FormHewanScreensState extends State<FormHewanScreens>{
     super.dispose();
   }
 
-  Future<void> _pilihTanggal() async{
+  Future<void> _pilihTanggal() async {
     final isEditing = widget.kotakEdit != null;
     final hasil = await showDatePicker(
       context: context,
-      initialDate: _tanggalTerpilih ?? DateTime.now(), 
-      firstDate: isEditing ? DateTime(2020) : DateTime.now(), 
+      initialDate: _tanggalTerpilih ?? DateTime.now(),
+      firstDate: isEditing ? DateTime(2020) : DateTime.now(),
       lastDate: DateTime(2030),
     );
-    if(hasil != null){
+    if (hasil != null) {
       setState(() {
         _tanggalTerpilih = hasil;
         final bulan = hasil.month.toString().padLeft(2, '0');
         final hari = hasil.day.toString().padLeft(2, '0');
-        _tanggalPerawatanHewanController.text = '${hasil.year}/$bulan/$hari';
+        _tanggalPerawatanHewanController.text = '${hasil.year}-$bulan-$hari';
       });
     }
   }
 
-  void _simpanForm(){
-    //logika sementara nanti akan di ganti oleh viewModel
+  void _simpanForm() {
+    // Logika sementara, nanti diganti dengan pemanggilan ViewModel
     final hasilValidasi = ValidasiPet.validasiForm(
-      nama: _namaHewanController.text, 
-      idJenis: _idJenisTerpilih, 
-      jenisKelamin: _jenisKelaminTerpilih, 
-      usiaTeks: _usiaHewanController.text, 
-      beratTeks: _beratHewanController.text, 
-      jenisPerawatan: _jenisPerawatanHewanController.text, 
-      tanggal: _tanggalTerpilih, 
-      hariIni: DateTime.now(), 
+      nama: _namaHewanController.text,
+      idJenis: _idJenisTerpilih,
+      jenisKelamin: _jenisKelaminTerpilih,
+      usiaTeks: _usiaHewanController.text,
+      beratTeks: _beratHewanController.text,
+      jenisPerawatan: _jenisPerawatanHewanController.text,
+      tanggal: _tanggalTerpilih,
+      hariIni: DateTime.now(),
       cekTanggalMasaLalu: widget.kotakEdit == null,
     );
 
-    if(hasilValidasi.isNotEmpty){
+    if (hasilValidasi.isNotEmpty) {
       setState(() => _galatBidang = hasilValidasi);
       return;
     }
@@ -103,18 +104,20 @@ class _FormHewanScreensState extends State<FormHewanScreens>{
     ScaffoldMessenger.of(context).showSnackBar(
       SnackBar(
         content: Text(
-          widget.kotakEdit != null ? 'Perubahan berhasil disimpan' : 'Data hewan & jadwal berhasil ditembahkan',
+          widget.kotakEdit != null
+              ? 'Perubahan berhasil disimpan'
+              : 'Data hewan & jadwal berhasil ditambahkan',
         ),
       ),
     );
   }
 
   @override
-  Widget build(BuildContext context){
+  Widget build(BuildContext context) {
     final isEditing = widget.kotakEdit != null;
     return Scaffold(
       appBar: AppBar(
-        title: Text(isEditing? 'Edit Hewan & Jadwal' : 'Tambah Hewan & Jadwal'),
+        title: Text(isEditing ? 'Edit Hewan & Jadwal' : 'Tambah Hewan & Jadwal'),
       ),
       body: SingleChildScrollView(
         padding: const EdgeInsets.all(16),
@@ -124,14 +127,14 @@ class _FormHewanScreensState extends State<FormHewanScreens>{
             TextField(
               controller: _namaHewanController,
               decoration: InputDecoration(
-                labelText: 'Nama Hewan',
+                labelText: 'Nama Hewan *',
                 border: const OutlineInputBorder(),
                 errorText: _galatBidang[BidangForm.nama],
               ),
             ),
             const SizedBox(height: 12),
             DropdownButtonFormField<int>(
-              value: _idJenisTerpilih,
+              initialValue: _idJenisTerpilih,
               decoration: InputDecoration(
                 labelText: 'Jenis Hewan *',
                 border: const OutlineInputBorder(),
@@ -147,18 +150,18 @@ class _FormHewanScreensState extends State<FormHewanScreens>{
             ),
             const SizedBox(height: 12),
             DropdownButtonFormField<String>(
-              value: _jenisKelaminTerpilih,
+              initialValue: _jenisKelaminTerpilih,
               decoration: InputDecoration(
-                labelText: 'Jenis Kelamin',
+                labelText: 'Jenis Kelamin *',
                 border: const OutlineInputBorder(),
                 errorText: _galatBidang[BidangForm.jenisKelamin],
               ),
               items: ValidasiPet.jenisKelaminValid
-                .map((jk) => DropdownMenuItem<String>(
-                  value: jk,
-                  child: Text(jk),
-                ))
-                .toList(),
+                  .map((jk) => DropdownMenuItem<String>(
+                        value: jk,
+                        child: Text(jk),
+                      ))
+                  .toList(),
               onChanged: (val) => setState(() => _jenisKelaminTerpilih = val),
             ),
             const SizedBox(height: 12),
@@ -166,9 +169,27 @@ class _FormHewanScreensState extends State<FormHewanScreens>{
               controller: _usiaHewanController,
               keyboardType: TextInputType.number,
               decoration: InputDecoration(
-                labelText: 'Usia (dalam bulan, misal: n14)',
+                labelText: 'Usia (dalam bulan, misal: 14) *',
                 border: const OutlineInputBorder(),
                 errorText: _galatBidang[BidangForm.usia],
+              ),
+            ),
+            const SizedBox(height: 12),
+            TextField(
+              controller: _rasHewanController,
+              decoration: const InputDecoration(
+                labelText: 'Ras (opsional)',
+                border: OutlineInputBorder(),
+              ),
+            ),
+            const SizedBox(height: 12),
+            TextField(
+              controller: _beratHewanController,
+              keyboardType: const TextInputType.numberWithOptions(decimal: true),
+              decoration: InputDecoration(
+                labelText: 'Berat Badan dalam kg (opsional, misal: 3.5)',
+                border: const OutlineInputBorder(),
+                errorText: _galatBidang[BidangForm.berat],
               ),
             ),
             const SizedBox(height: 12),
@@ -182,11 +203,20 @@ class _FormHewanScreensState extends State<FormHewanScreens>{
             ),
             const SizedBox(height: 12),
             TextField(
+              controller: _jenisPerawatanHewanController,
+              decoration: InputDecoration(
+                labelText: 'Jenis Perawatan (misal: Vaksin, Grooming) *',
+                border: const OutlineInputBorder(),
+                errorText: _galatBidang[BidangForm.jenisPerawatan],
+              ),
+            ),
+            const SizedBox(height: 12),
+            TextField(
               controller: _tanggalPerawatanHewanController,
               readOnly: true,
               onTap: _pilihTanggal,
               decoration: InputDecoration(
-                labelText: 'Tanggal Jadwal',
+                labelText: 'Tanggal Jadwal *',
                 suffixIcon: const Icon(Icons.calendar_today),
                 border: const OutlineInputBorder(),
                 errorText: _galatBidang[BidangForm.tanggal],
@@ -194,13 +224,14 @@ class _FormHewanScreensState extends State<FormHewanScreens>{
             ),
             const SizedBox(height: 20),
             ElevatedButton(
-              onPressed: _sedangMenimpan ? null : _simpanForm, 
-              child: _sedangMenimpan ? const SizedBox(
-                height: 20,
-                width: 20,
-                child: CircularProgressIndicator(strokeWidth: 2),
-              )
-              : Text(isEditing ? 'Simpan Perubahan' : 'Simpan Data'),
+              onPressed: _sedangMenyimpan ? null : _simpanForm,
+              child: _sedangMenyimpan
+                  ? const SizedBox(
+                      height: 20,
+                      width: 20,
+                      child: CircularProgressIndicator(strokeWidth: 2),
+                    )
+                  : Text(isEditing ? 'Simpan Perubahan' : 'Simpan Data'),
             ),
           ],
         ),
