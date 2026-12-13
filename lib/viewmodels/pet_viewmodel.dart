@@ -1,3 +1,5 @@
+// ignore_for_file: prefer_initializing_formals
+
 import 'package:flutter/foundation.dart';
 
 import '../data/repositories/hewan_repository.dart';
@@ -58,6 +60,28 @@ class PetViewModel extends ChangeNotifier {
   String? get pesanGagalSimpan => _pesanGagalSimpan;
   String? get pesanGalatAksi => _pesanGalatAksi;
   KotakKunjungan? get kotakTerpilih => _kotakTerpilih;
+
+    // ---- Ringkasan untuk Dashboard (dihitung dari daftarKotak) ----
+  int get jumlahBelum =>
+      _daftarKotak.where((KotakKunjungan k) => !k.selesai).length;
+
+  int get jumlahSelesai =>
+      _daftarKotak.where((KotakKunjungan k) => k.selesai).length;
+
+  // Kunjungan BELUM selesai dengan tanggal paling awal. null kalau tidak ada.
+  // Yang tanggalnya sudah lewat tapi belum selesai tetap dihitung, karena
+  // kita memang tidak punya status "terlewat". Tanggal berbentuk YYYY-MM-DD,
+  // jadi membandingkannya sebagai teks sama dengan membandingkan tanggalnya.
+  KotakKunjungan? get jadwalTerdekat {
+    KotakKunjungan? terdekat;
+    for (final KotakKunjungan k in _daftarKotak) {
+      if (k.selesai) continue;
+      if (terdekat == null || k.tanggal.compareTo(terdekat.tanggal) < 0) {
+        terdekat = k;
+      }
+    }
+    return terdekat;
+  }
 
   // Operasi async bisa selesai setelah layar ditutup. Kalau ViewModel sudah
   // dibuang, memanggil notifyListeners() akan error, jadi dijaga.
