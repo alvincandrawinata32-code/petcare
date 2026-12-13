@@ -6,14 +6,14 @@ class KartuHewan extends StatelessWidget{
     super.key,
     required this.kotak,
     required this.onTap,
-    required this.onTonggleSelesai,
+    required this.onToggleSelesai,
     required this.onUbah,
     required this.onHapus,
   });
 
   final KotakKunjungan kotak;
   final VoidCallback onTap;
-  final VoidCallback onTonggleSelesai;
+  final VoidCallback onToggleSelesai;
   final VoidCallback onUbah;
   final VoidCallback onHapus;
 
@@ -30,7 +30,7 @@ class KartuHewan extends StatelessWidget{
           children: <Widget>[
             Checkbox(
               value: kotak.selesai, 
-              onChanged: (_) => onTonggleSelesai(),
+              onChanged: (_) => onToggleSelesai(),
             ),
             Expanded(
               child: Column(
