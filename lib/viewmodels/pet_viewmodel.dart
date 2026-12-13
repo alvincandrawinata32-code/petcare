@@ -253,6 +253,196 @@ class PetViewModel extends ChangeNotifier {
     _beritahu();
   }
 
+    // ---- Pembantu untuk aksi ubah ----
+
+  // Mengisi pesan gagal untuk aksi tanpa form (centang, hapus, edit catatan).
+  void _gagalAksi(String pesan) {
+    _pesanGalatAksi = pesan;
+    _beritahu();
+  }
+
+  // Mengambil data TERBARU dari repository, bukan dari kotak di layar
+  // (kotak bisa sudah basi). Mengembalikan null kalau datanya sudah tidak ada.
+  Future<Hewan?> _cariHewan(int idHewan) async {
+    final List<Hewan> semua = await _hewanRepo.getAllHewan();
+    for (final Hewan h in semua) {
+      if (h.idHewan == idHewan) return h;
+    }
+    return null;
+  }
+
+  Future<JadwalPerawatan?> _cariJadwal(int idJadwal) async {
+    final List<JadwalPerawatan> semua = await _jadwalRepo.getAllJadwal();
+    for (final JadwalPerawatan j in semua) {
+      if (j.idJadwal == idJadwal) return j;
+    }
+    return null;
+  }
+
+  // Mengembalikan data hewan ke nilai lama. false kalau pengembaliannya gagal.
+  Future<bool> _pulihkanHewan(Hewan lama) async {
+    try {
+      await _hewanRepo.updateHewan(lama);
+      return true;
+    } catch (e) {
+      debugPrint('Pemulihan data hewan gagal: $e');
+      return false;
+    }
+  }
+
+  // ---- Edit spesifikasi ----
+
+  // Tombol Simpan di form Edit. Sama seperti Tambah, bedanya:
+  // tanggal masa lalu boleh, status selesai dan catatan dokter tidak berubah.
+  // Urutannya: validasi -> ambil data lama -> update hewan -> update jadwal.
+  // Kalau update jadwal gagal, data hewan dikembalikan ke nilai lama.
+  Future<bool> editSpesifikasi(
+    KotakKunjungan kotak, {
+    required String nama,
+    required int? idJenis,
+    required String? jenisKelamin,
+    required String usiaTeks,
+    required String rasTeks,
+    required String beratTeks,
+    required String deskripsiTeks,
+    required String jenisPerawatan,
+    required DateTime? tanggal,
+  }) async {
+    if (_sedangMenyimpan) return false;
+
+    // 1. Validasi (tanggal masa lalu tidak dicek saat Edit)
+    final Map<BidangForm, String> galat = ValidasiPet.validasiForm(
+      nama: nama,
+      idJenis: idJenis,
+      jenisKelamin: jenisKelamin,
+      usiaTeks: usiaTeks,
+      beratTeks: beratTeks,
+      jenisPerawatan: jenisPerawatan,
+      tanggal: tanggal,
+      hariIni: _jam(),
+      cekTanggalMasaLalu: false,
+    );
+    if (galat.isNotEmpty) {
+      _galatBidang = galat;
+      _hasilSimpan = HasilSimpan.belum;
+      _pesanGagalSimpan = null;
+      _beritahu();
+      return false;
+    }
+
+    _galatBidang = const <BidangForm, String>{};
+    _hasilSimpan = HasilSimpan.belum;
+    _pesanGagalSimpan = null;
+    _sedangMenyimpan = true;
+    _beritahu();
+
+    // 2. Ambil data lama: dipakai buat mempertahankan status/catatan dan buat rollback.
+    final Hewan? hewanLama;
+    final JadwalPerawatan? jadwalLama;
+    try {
+      hewanLama = await _cariHewan(kotak.idHewan);
+      jadwalLama = await _cariJadwal(kotak.idJadwal);
+    } catch (e) {
+      debugPrint('Gagal membaca data lama: $e');
+      _akhiriSimpan(
+        berhasil: false,
+        pesan: 'Perubahan gagal disimpan. Coba lagi.',
+      );
+      return false;
+    }
+    if (hewanLama == null || jadwalLama == null) {
+      _akhiriSimpan(
+        berhasil: false,
+        pesan: 'Data tidak ditemukan. Muat ulang halaman.',
+      );
+      return false;
+    }
+
+    // 3. Susun data baru. idJenis dan jenisKelamin pasti terisi (lolos validasi).
+    final Hewan hewanBaru = Hewan(
+      idHewan: hewanLama.idHewan,
+      idJenis: idJenis!,
+      nama: nama.trim(),
+      ras: KonversiForm.teksOpsional(rasTeks),
+      usiaBulan: KonversiForm.bacaUsia(usiaTeks),
+      jenisKelamin: jenisKelamin!,
+      berat: KonversiForm.bacaBerat(beratTeks),
+      deskripsi: KonversiForm.teksOpsional(deskripsiTeks),
+    );
+    final JadwalPerawatan jadwalBaru = JadwalPerawatan(
+      idJadwal: jadwalLama.idJadwal,
+      idHewan: jadwalLama.idHewan,
+      jenisPerawatan: jenisPerawatan.trim(),
+      tanggal: DateTime(tanggal!.year, tanggal.month, tanggal.day), // buang jam
+      catatan: jadwalLama.catatan, // tidak berubah
+      selesai: jadwalLama.selesai, // tidak berubah
+    );
+
+    // 4. Update hewan dulu.
+    try {
+      await _hewanRepo.updateHewan(hewanBaru);
+    } catch (e) {
+      debugPrint('Gagal mengubah hewan: $e');
+      _akhiriSimpan(
+        berhasil: false,
+        pesan: 'Perubahan gagal disimpan. Coba lagi.',
+      );
+      return false;
+    }
+
+    // 5. Update jadwal. Kalau gagal, kembalikan hewan ke nilai lama.
+    try {
+      await _jadwalRepo.updateJadwal(jadwalBaru);
+    } catch (e) {
+      debugPrint('Gagal mengubah jadwal: $e');
+      final bool pulih = await _pulihkanHewan(hewanLama);
+      _akhiriSimpan(
+        berhasil: false,
+        pesan: pulih
+            ? 'Perubahan gagal disimpan. Coba lagi.'
+            : 'Perubahan gagal disimpan dan data hewan belum bisa '
+                'dikembalikan. Muat ulang aplikasi.',
+      );
+      return false;
+    }
+
+    // 6. Berhasil.
+    await _segarkanSetelahAksi();
+    _akhiriSimpan(berhasil: true);
+    return true;
+  }
+
+  // ---- Toggle selesai ----
+
+  // Centang atau batal centang. Nilai baru = kebalikan nilai di repository
+  // saat ini. Catatan dokter tidak disentuh. Tidak membuka form dan tidak
+  // membuat layar berubah jadi loading.
+  Future<bool> ubahSelesai(KotakKunjungan kotak) async {
+    try {
+      final JadwalPerawatan? lama = await _cariJadwal(kotak.idJadwal);
+      if (lama == null) {
+        _gagalAksi('Data tidak ditemukan. Muat ulang halaman.');
+        return false;
+      }
+      await _jadwalRepo.updateJadwal(JadwalPerawatan(
+        idJadwal: lama.idJadwal,
+        idHewan: lama.idHewan,
+        jenisPerawatan: lama.jenisPerawatan,
+        tanggal: lama.tanggal,
+        catatan: lama.catatan,
+        selesai: !lama.selesai,
+      ));
+    } catch (e) {
+      debugPrint('Gagal mengubah status selesai: $e');
+      _gagalAksi('Status gagal diubah. Coba lagi.');
+      return false;
+    }
+
+    await _segarkanSetelahAksi();
+    _beritahu();
+    return true;
+  }
+
   // ---- Pendukung ----
 
   // Dipanggil saat kotak di-tap.
