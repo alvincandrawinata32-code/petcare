@@ -134,7 +134,7 @@ class PetViewModel extends ChangeNotifier {
     } catch (e) {
       debugPrint('Gagal menyegarkan daftar setelah aksi: $e');
       _pesanGalatAksi =
-          'Data tersimpan, tetapi daftar gagal diperbarui. Muat ulang halaman.';
+          'Perubahan berhasil, tetapi daftar gagal diperbarui. Muat ulang halaman.';
     }
   }
 
@@ -435,6 +435,59 @@ class PetViewModel extends ChangeNotifier {
     } catch (e) {
       debugPrint('Gagal mengubah status selesai: $e');
       _gagalAksi('Status gagal diubah. Coba lagi.');
+      return false;
+    }
+
+    await _segarkanSetelahAksi();
+    _beritahu();
+    return true;
+  }
+
+    // ---- Edit catatan dokter ----
+
+  // Hanya boleh kalau kunjungan sudah selesai. Aturan ini dicek ke data
+  // TERBARU di repository, bukan ke kotak di layar (kotak bisa sudah basi).
+  // Catatan kosong atau spasi doang = catatan dihapus (disimpan sebagai null).
+  Future<bool> editCatatan(KotakKunjungan kotak, String catatan) async {
+    try {
+      final JadwalPerawatan? lama = await _cariJadwal(kotak.idJadwal);
+      if (lama == null) {
+        _gagalAksi('Data tidak ditemukan. Muat ulang halaman.');
+        return false;
+      }
+      if (!lama.selesai) {
+        _gagalAksi('Catatan dokter hanya bisa diisi setelah kunjungan selesai.');
+        return false;
+      }
+      await _jadwalRepo.updateJadwal(JadwalPerawatan(
+        idJadwal: lama.idJadwal,
+        idHewan: lama.idHewan,
+        jenisPerawatan: lama.jenisPerawatan,
+        tanggal: lama.tanggal,
+        catatan: KonversiForm.teksOpsional(catatan),
+        selesai: lama.selesai,
+      ));
+    } catch (e) {
+      debugPrint('Gagal menyimpan catatan: $e');
+      _gagalAksi('Catatan gagal disimpan. Coba lagi.');
+      return false;
+    }
+
+    await _segarkanSetelahAksi();
+    _beritahu();
+    return true;
+  }
+
+  // ---- Hapus ----
+
+  // Dipanggil setelah user setuju di dialog konfirmasi (dialognya urusan View).
+  // Yang dihapus hewannya; jadwalnya ikut terhapus oleh repository (cascade).
+  Future<bool> hapus(KotakKunjungan kotak) async {
+    try {
+      await _hewanRepo.deleteHewan(kotak.idHewan);
+    } catch (e) {
+      debugPrint('Gagal menghapus: $e');
+      _gagalAksi('Data gagal dihapus. Coba lagi.');
       return false;
     }
 
