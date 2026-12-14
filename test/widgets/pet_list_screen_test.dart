@@ -291,6 +291,12 @@ void main() {
 
     testWidgets('16. Simpan Edit berhasil: layar tertutup, data berubah',
         (tester) async {
+      // Layar test dibuat tinggi supaya seluruh formulir terlihat
+      // dan tombol Simpan tidak perlu digulung.
+      tester.view.devicePixelRatio = 1.0;
+      tester.view.physicalSize = const Size(800, 2000);
+      addTearDown(tester.view.reset);
+
       await siapkanData();
       await tester.pumpWidget(MaterialApp(
         home: Scaffold(
@@ -313,8 +319,10 @@ void main() {
       await tester.tap(find.text('Buka form'));
       await tester.pumpAndSettle();
 
-      await tester.enterText(find.widgetWithText(TextField, 'Coco'), 'Coco Baru');
-      await tester.ensureVisible(find.text('Simpan Perubahan'));
+      await tester.enterText(
+        find.widgetWithText(TextField, 'Coco'),
+        'Coco Baru',
+      );
       await tester.pumpAndSettle();
       await tester.tap(find.text('Simpan Perubahan'));
       await tester.pumpAndSettle();
