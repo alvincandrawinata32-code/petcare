@@ -7,12 +7,12 @@ class JenisHewan {
   });
 
   Map <String, dynamic> toMap() =>{
-      'idJenis': idJenis,
-      'namaJenis': namaJenis
+      'id_jenis': idJenis,
+      'nama_jenis': namaJenis
   };
 
   factory JenisHewan.fromMap(Map<String, dynamic> map) => JenisHewan(
-    idJenis: map['idJenis'] as int,
-    namaJenis: map['namaJenis'] as String,
+    idJenis: map['id_jenis'] as int,
+    namaJenis: map['nama_jenis'] as String,
   );
 }
