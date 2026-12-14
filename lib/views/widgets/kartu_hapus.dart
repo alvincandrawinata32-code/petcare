@@ -22,7 +22,7 @@ Future<void> tampilkanHapus({
         TextButton(
           onPressed: (){
             Navigator.of(context).pop();
-            onConfirm;
+            onConfirm();
           },
           child: const Text('Hapus'),
         ),
