@@ -1,21 +1,23 @@
 import 'package:flutter/material.dart';
 import '../../viewmodels/kotak_kunjungan.dart';
+import '../../viewmodels/pet_viewmodel.dart';
 import '../widgets/kartu_hapus.dart';
+import '../widgets/snackbar_aksi.dart';
 import 'form_hewan_screens.dart';
 
 class DetailHewanScreens extends StatelessWidget {
-  final KotakKunjungan kotak;
+  const DetailHewanScreens({super.key, required this.viewModel});
 
-  const DetailHewanScreens({
-    super.key,
-    required this.kotak,
-  });
+  final PetViewModel viewModel;
 
-  void _tampilkanDialogEditCatatan(BuildContext context) {
-    final catatanCtrl = TextEditingController(text: kotak.catatan ?? '');
-    showDialog(
+  void _tampilkanDialogEditCatatan(BuildContext context, KotakKunjungan kotak) {
+    final TextEditingController catatanCtrl =
+        TextEditingController(text: kotak.catatan ?? '');
+    final ScaffoldMessengerState messenger = ScaffoldMessenger.of(context);
+
+    showDialog<void>(
       context: context,
-      builder: (ctx) => AlertDialog(
+      builder: (BuildContext ctx) => AlertDialog(
         title: const Text('Catatan Perawatan / Dokter'),
         content: TextField(
           controller: catatanCtrl,
@@ -31,12 +33,16 @@ class DetailHewanScreens extends StatelessWidget {
             child: const Text('Batal'),
           ),
           ElevatedButton(
-            onPressed: () {
-              // [NANTI DIGANTI VIEWMODEL] Panggil viewModel.editCatatan(kotak, catatanCtrl.text)
+            onPressed: () async {
+              final String teks = catatanCtrl.text;
               Navigator.pop(ctx);
-              ScaffoldMessenger.of(context).showSnackBar(
-                const SnackBar(content: Text('Catatan diperbarui')),
-              );
+              final bool berhasil = await viewModel.editCatatan(kotak, teks);
+              final bool adaGalat = tampilkanPesanAksi(messenger, viewModel);
+              if (berhasil && !adaGalat) {
+                messenger.showSnackBar(
+                  const SnackBar(content: Text('Catatan diperbarui')),
+                );
+              }
             },
             child: const Text('Simpan'),
           ),
@@ -45,99 +51,143 @@ class DetailHewanScreens extends StatelessWidget {
     );
   }
 
+  void _konfirmasiHapus(BuildContext context, KotakKunjungan kotak) {
+    tampilkanHapus(
+      context: context,
+      title: 'Hapus Data Peliharaan',
+      content: 'Yakin ingin menghapus ${kotak.nama}?',
+      onConfirm: () async {
+        final ScaffoldMessengerState messenger = ScaffoldMessenger.of(context);
+        final NavigatorState navigator = Navigator.of(context);
+        final bool berhasil = await viewModel.hapus(kotak);
+        final bool adaGalat = tampilkanPesanAksi(messenger, viewModel);
+        if (!berhasil) return;
+        navigator.pop();
+        if (!adaGalat) {
+          messenger.showSnackBar(
+            SnackBar(content: Text('${kotak.nama} berhasil dihapus')),
+          );
+        }
+      },
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
-    final adaCatatan = kotak.catatan != null && kotak.catatan!.trim().isNotEmpty;
+    return ListenableBuilder(
+      listenable: viewModel,
+      builder: (BuildContext context, Widget? _) {
+        final KotakKunjungan? kotak = viewModel.kotakTerpilih;
 
-    return Scaffold(
-      appBar: AppBar(
-        title: Text(kotak.nama),
-        actions: [
-          IconButton(
-            icon: const Icon(Icons.edit),
-            onPressed: () => Navigator.push(
-              context,
-              MaterialPageRoute(builder: (_) => FormHewanScreens(kotakEdit: kotak)),
-            ),
-          ),
-          IconButton(
-            icon: const Icon(Icons.delete),
-            onPressed: () => tampilkanHapus(
-              context: context,
-              title: 'Hapus Data Peliharaan',
-              content: 'Yakin ingin menghapus ${kotak.nama}?',
-              onConfirm: () => Navigator.pop(context),
-            ),
-          ),
-        ],
-      ),
-      body: SingleChildScrollView(
-        padding: const EdgeInsets.all(16),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            Card(
-              child: Padding(
-                padding: const EdgeInsets.all(16),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text('Jenis: ${kotak.namaJenis}'),
-                    const SizedBox(height: 6),
-                    Text('Ras: ${kotak.ras ?? '-'}'),
-                    const SizedBox(height: 6),
-                    Text('Usia: ${kotak.teksUsia}'),
-                    const SizedBox(height: 6),
-                    Text('Jenis Kelamin: ${kotak.jenisKelamin ?? '-'}'),
-                    const SizedBox(height: 6),
-                    Text('Berat Badan: ${kotak.berat != null ? '${kotak.berat} kg' : '-'}'),
-                    const SizedBox(height: 6),
-                    Text('Deskripsi: ${kotak.deskripsi ?? '-'}'),
-                  ],
+        if (kotak == null) {
+          return Scaffold(
+            appBar: AppBar(title: const Text('Detail')),
+            body: const Center(child: Text('Data tidak ditemukan.')),
+          );
+        }
+
+        final bool adaCatatan =
+            kotak.catatan != null && kotak.catatan!.trim().isNotEmpty;
+
+        return Scaffold(
+          appBar: AppBar(
+            title: Text(kotak.nama),
+            actions: [
+              IconButton(
+                icon: const Icon(Icons.edit),
+                onPressed: () => Navigator.push(
+                  context,
+                  MaterialPageRoute(
+                    builder: (_) => FormHewanScreens(
+                      viewModel: viewModel,
+                      kotakEdit: kotak,
+                    ),
+                  ),
                 ),
               ),
-            ),
-            const SizedBox(height: 16),
-            Card(
-              child: Padding(
-                padding: const EdgeInsets.all(16),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Row(
-                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+              IconButton(
+                icon: const Icon(Icons.delete),
+                onPressed: () => _konfirmasiHapus(context, kotak),
+              ),
+            ],
+          ),
+          body: SingleChildScrollView(
+            padding: const EdgeInsets.all(16),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                Card(
+                  child: Padding(
+                    padding: const EdgeInsets.all(16),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        const Text(
-                          'Jadwal & Catatan',
-                          style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
+                        Text('Jenis: ${kotak.namaJenis}'),
+                        const SizedBox(height: 6),
+                        Text('Ras: ${kotak.ras ?? '-'}'),
+                        const SizedBox(height: 6),
+                        Text('Usia: ${kotak.teksUsia}'),
+                        const SizedBox(height: 6),
+                        Text('Jenis Kelamin: ${kotak.jenisKelamin ?? '-'}'),
+                        const SizedBox(height: 6),
+                        Text(
+                          'Berat Badan: ${kotak.berat != null ? '${kotak.berat} kg' : '-'}',
                         ),
-                        TextButton.icon(
-                          onPressed: () => _tampilkanDialogEditCatatan(context),
-                          icon: const Icon(Icons.note_alt_outlined),
-                          label: const Text('Edit Catatan'),
-                        ),
+                        const SizedBox(height: 6),
+                        Text('Deskripsi: ${kotak.deskripsi ?? '-'}'),
                       ],
                     ),
-                    const Divider(),
-                    Text('Perawatan: ${kotak.jenisPerawatan}'),
-                    const SizedBox(height: 6),
-                    Text('Tanggal: ${kotak.tanggal}'),
-                    const SizedBox(height: 6),
-                    Text('Status: ${kotak.selesai ? 'Selesai' : 'Belum Selesai'}'),
-                    if (adaCatatan) ...[
-                      const SizedBox(height: 8),
-                      Text(
-                        'Catatan: ${kotak.catatan}',
-                        style: const TextStyle(fontStyle: FontStyle.italic),
-                      ),
-                    ],
-                  ],
+                  ),
                 ),
-              ),
+                const SizedBox(height: 16),
+                Card(
+                  child: Padding(
+                    padding: const EdgeInsets.all(16),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Row(
+                          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                          children: [
+                            const Text(
+                              'Jadwal & Catatan',
+                              style: TextStyle(
+                                fontSize: 16,
+                                fontWeight: FontWeight.bold,
+                              ),
+                            ),
+                            TextButton.icon(
+                              onPressed: () =>
+                                  _tampilkanDialogEditCatatan(context, kotak),
+                              icon: const Icon(Icons.note_alt_outlined),
+                              label: const Text('Edit Catatan'),
+                            ),
+                          ],
+                        ),
+                        const Divider(),
+                        Text('Perawatan: ${kotak.jenisPerawatan}'),
+                        const SizedBox(height: 6),
+                        Text('Tanggal: ${kotak.tanggal}'),
+                        const SizedBox(height: 6),
+                        Text(
+                          'Status: ${kotak.selesai ? 'Selesai' : 'Belum Selesai'}',
+                        ),
+                        if (adaCatatan) ...[
+                          const SizedBox(height: 8),
+                          Text(
+                            'Catatan: ${kotak.catatan}',
+                            style: const TextStyle(fontStyle: FontStyle.italic),
+                          ),
+                        ],
+                      ],
+                    ),
+                  ),
+                ),
+              ],
             ),
-          ],
-        ),
-      ),
+          ),
+        );
+      },
     );
   }
 }
