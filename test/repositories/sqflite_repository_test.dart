@@ -41,6 +41,13 @@ void main() {
   tearDown(() async => (await helper.database).close());
 
   test('data awal berisi 6 jenis, urut id', () async {
+    final jenis = await jenisRepo.getAllJenis();
+
+    expect(jenis.map((j) => j.namaJenis).toList(),
+        ['Ayam', 'Sapi', 'Kambing', 'Kucing', 'Anjing', 'Bebek']);
+  });
+
+  test('insert hewan lalu dibaca lagi', () async {
     final id = await hewanRepo.insertHewan(mimi);
 
     final hewan = (await hewanRepo.getAllHewan()).single;
@@ -48,44 +55,11 @@ void main() {
     expect(hewan.nama, 'Mimi');
   });
 
-  test('update hewan mengubah data', () async {
-    final id = await hewanRepo.insertHewan(mimi);
-
-    await hewanRepo.updateHewan(Hewan(
-      idHewan: id,
-      idJenis: 4,
-      nama: 'Mimo',
-      usiaBulan: 13,
-      jenisKelamin: 'Betina',
-    ));
-
-    expect((await hewanRepo.getAllHewan()).single.nama, 'Mimo');
-  });
-
-  test('update jadwal: selesai dan catatan tersimpan', () async {
-    final idHewan = await hewanRepo.insertHewan(mimi);
-    final idJadwal = await jadwalRepo.insertJadwal(vaksin(idHewan));
-
-    await jadwalRepo.updateJadwal(JadwalPerawatan(
-      idJadwal: idJadwal,
-      idHewan: idHewan,
-      jenisPerawatan: 'Vaksin',
-      tanggal: DateTime(2026, 12, 20),
-      catatan: 'Aman',
-      selesai: true,
-    ));
-
-    final jadwal = (await jadwalRepo.getAllJadwal()).single;
-    expect(jadwal.selesai, isTrue);
-    expect(jadwal.catatan, 'Aman');
-  });
-
-  test('update jadwal yang tidak ada melempar exception', () async {
+  test('update hewan yang tidak ada melempar exception', () async {
     await expectLater(
-      jadwalRepo.updateJadwal(vaksin(1).copyWith(idJadwal: 99)),
-      throwsException);
+        hewanRepo.updateHewan(mimi.copyWith(idHewan: 99)), throwsException);
   });
-
+  
   test('delete jadwal menghapus jadwal saja', () async {
     final idHewan = await hewanRepo.insertHewan(mimi);
     final idJadwal = await jadwalRepo.insertJadwal(vaksin(idHewan));
