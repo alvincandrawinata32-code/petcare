@@ -40,14 +40,17 @@ void main() {
 
   tearDown(() async => (await helper.database).close());
 
-  test('data awal berisi 6 jenis, urut id', () async {
+    test('data awal berisi 6 jenis, urut id', () async {
     final jenis = await jenisRepo.getAllJenis();
 
-    expect(jenis.map((j) => j.namaJenis).toList(),
-        ['Ayam', 'Sapi', 'Kambing', 'Kucing', 'Anjing', 'Bebek']);
+    expect(
+      jenis.map((j) => j.namaJenis).toList(),
+      ['Ayam', 'Sapi', 'Kambing', 'Kucing', 'Anjing', 'Bebek'],
+    );
+    expect(jenis.map((j) => j.idJenis).toList(), [1, 2, 3, 4, 5, 6]);
   });
 
-  test('insert hewan lalu dibaca lagi', () async {
+  test('tambah hewan mengembalikan id dan data tersimpan', () async {
     final id = await hewanRepo.insertHewan(mimi);
 
     final hewan = (await hewanRepo.getAllHewan()).single;
@@ -59,7 +62,7 @@ void main() {
     await expectLater(
         hewanRepo.updateHewan(mimi.copyWith(idHewan: 99)), throwsException);
   });
-  
+
   test('delete jadwal menghapus jadwal saja', () async {
     final idHewan = await hewanRepo.insertHewan(mimi);
     final idJadwal = await jadwalRepo.insertJadwal(vaksin(idHewan));
