@@ -1,12 +1,13 @@
+import 'dart:io' show Platform;
+
 import 'package:flutter/material.dart';
 import 'package:petcare/data/datasources/database_helper.dart';
-import 'package:petcare/data/datasources/db_factory.dart';
 import 'package:petcare/data/repositories/sqflite_hewan_repository.dart';
 import 'package:petcare/data/repositories/sqflite_jadwal_repository.dart';
 import 'package:petcare/data/repositories/sqflite_jenis_repository.dart';
 import 'package:petcare/viewmodels/pet_viewmodel.dart';
 import 'package:petcare/views/screens/dashboard_screens.dart';
-import 'package:sqflite/sqflite.dart' show DatabaseFactory;
+import 'package:sqflite_common_ffi/sqflite_ffi.dart';
 
 void main() {
   WidgetsFlutterBinding.ensureInitialized();
@@ -16,7 +17,11 @@ void main() {
 // Satu-satunya tempat yang tahu data disimpan di mana (sqflite).
 // Di Android/iOS pakai bawaan. Di desktop sqflite butuh FFI.
 PetViewModel buatViewModel() {
-  final DatabaseFactory? pabrik = pilihPabrik();
+  DatabaseFactory? pabrik;
+  if (Platform.isWindows || Platform.isLinux || Platform.isMacOS) {
+    sqfliteFfiInit();
+    pabrik = databaseFactoryFfi;
+  }
   final DatabaseHelper helper = DatabaseHelper(factory: pabrik);
   return PetViewModel(
     jenisRepo: SqfliteJenisRepository(helper),
