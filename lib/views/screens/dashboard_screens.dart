@@ -41,7 +41,6 @@ class DashboardScreen extends StatelessWidget {
     );
   }
 
-  // ✖ _isi(...) DIHAPUS: itu milik layar Daftar, Dashboard tidak memakainya
 
   @override
   Widget build(BuildContext context) {
@@ -52,7 +51,7 @@ class DashboardScreen extends StatelessWidget {
 
         return Scaffold(
           appBar: AppBar(
-            title: const Text('Hewan Peliharaanku'),
+            title: const Text('PetCare'),
           ),
           body: SingleChildScrollView(
             padding: const EdgeInsets.all(16),
@@ -160,4 +159,4 @@ class DashboardScreen extends StatelessWidget {
       },
     );
   }
-} // ✎ ini satu-satunya "}" penutup class, di paling bawah
+} 
