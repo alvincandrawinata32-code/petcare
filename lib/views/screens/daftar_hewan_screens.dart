@@ -91,6 +91,8 @@ class _DaftarHewanScreensState extends State<DaftarHewanScreens> {
         return Column(
           children: [
             _kolomCari(),
+            _chipJenis(_cari.daftarJenis(viewModel.daftarKotak)),
+            _chipStatus(),
             Expanded(child: _daftarKartu(daftar)),
           ],
         );
@@ -111,6 +113,49 @@ class _DaftarHewanScreensState extends State<DaftarHewanScreens> {
         ),
       ),
     );
+  }
+ //ARTANI
+  // Baris chip yang bisa digeser ke samping kalau isinya banyak.
+  Widget _barisChip(List<Widget> chip) {
+    return SingleChildScrollView(
+      scrollDirection: Axis.horizontal,
+      padding: const EdgeInsets.fromLTRB(12, 8, 12, 0),
+      child: Row(
+        children: [
+          for (final Widget c in chip)
+            Padding(padding: const EdgeInsets.only(right: 8), child: c),
+        ],
+      ),
+    );
+  }
+
+  // Chip filter jenis. Daftar jenisnya diambil dari data yang ada.
+  Widget _chipJenis(List<String> semuaJenis) {
+    return _barisChip([
+      ChoiceChip(
+        label: const Text('Semua jenis'),
+        selected: _cari.jenisDipilih == null,
+        onSelected: (_) => _cari.pilihJenis(null),
+      ),
+      for (final String jenis in semuaJenis)
+        ChoiceChip(
+          label: Text(jenis),
+          selected: _cari.jenisDipilih == jenis,
+          onSelected: (_) => _cari.pilihJenis(jenis),
+        ),
+    ]);
+  }
+
+  // Chip filter status jadwal: Semua / Belum / Selesai.
+  Widget _chipStatus() {
+    return _barisChip([
+      for (final FilterStatus status in FilterStatus.values)
+        ChoiceChip(
+          label: Text(status.label),
+          selected: _cari.status == status,
+          onSelected: (_) => _cari.pilihStatus(status),
+        ),
+    ]);
   }
 
   Widget _daftarKartu(List<KotakKunjungan> daftar) {
