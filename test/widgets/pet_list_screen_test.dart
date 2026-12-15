@@ -73,7 +73,7 @@ void main() {
       await siapkanData();
       await pasang(tester, DashboardScreen(viewModel: vm));
 
-      expect(find.text('Hewan Peliharaanku'), findsOneWidget);
+      expect(find.text('PetCare'), findsOneWidget);
       await tester.tap(find.text('Lihat Semua Peliharaan'));
       await tester.pumpAndSettle();
 
