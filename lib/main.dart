@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:petcare/data/repositories/fake_repository.dart';
 import 'package:petcare/viewmodels/pet_viewmodel.dart';
 import 'package:petcare/views/screens/dashboard_screens.dart';
+import 'package:petcare/views/tema_petCare.dart';
 
 void main() {
   runApp(const MyApp());
@@ -40,10 +41,7 @@ class _MyAppState extends State<MyApp> {
     return MaterialApp(
       title: 'PetCare',
       debugShowCheckedModeBanner: false,
-      theme: ThemeData(
-        colorScheme: ColorScheme.fromSeed(seedColor: Colors.teal),
-        useMaterial3: true,
-      ),
+      theme: temaPetCare(),
       home: DashboardScreen(viewModel: _viewModel),
     );
   }
