@@ -40,7 +40,17 @@ void main() {
 
   tearDown(() async => (await helper.database).close());
 
-  test('data awal berisi 6 jenis, urut id', () async {
+    test('data awal berisi 6 jenis, urut id', () async {
+    final jenis = await jenisRepo.getAllJenis();
+
+    expect(
+      jenis.map((j) => j.namaJenis).toList(),
+      ['Ayam', 'Sapi', 'Kambing', 'Kucing', 'Anjing', 'Bebek'],
+    );
+    expect(jenis.map((j) => j.idJenis).toList(), [1, 2, 3, 4, 5, 6]);
+  });
+
+  test('tambah hewan mengembalikan id dan data tersimpan', () async {
     final id = await hewanRepo.insertHewan(mimi);
 
     final hewan = (await hewanRepo.getAllHewan()).single;
