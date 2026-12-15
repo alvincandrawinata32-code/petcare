@@ -40,7 +40,7 @@ class DatabaseHelper {
       id_jenis INTEGER NOT NULL REFERENCES jenis_hewan(id_jenis),
       nama TEXT NOT NULL,
       ras TEXT,
-      usia_bulan INTEGER NOT NULL CHECK (usia_bulan 1 AND 240),
+      usia_bulan INTEGER NOT NULL CHECK (usia_bulan BETWEEN 1 AND 240),
       jenis_kelamin TEXT NOT NULL CHECK (jenis_kelamin IN ('Jantan', 'Betina')),
       berat REAL,
       deskripsi TEXT
@@ -48,7 +48,7 @@ class DatabaseHelper {
     ''');
 
     await db.execute('''
-      CREATE TABLE jadawal_perawatan (
+      CREATE TABLE jadwal_perawatan (
         id_jadwal INTEGER PRIMARY KEY AUTOINCREMENT,
         id_hewan INTEGER NOT NULL REFERENCES hewan(id_hewan) ON DELETE CASCADE,
         jenis_perawatan TEXT NOT NULL,
