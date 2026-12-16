@@ -1,12 +1,16 @@
 ﻿# AI Usage Log - [Nama Anggota] - Peran 2: ViewModel
 
-Kelompok: ...
+Kelompok: [isi nama kelompok]
 
 | No | Tanggal | Tools AI | Prompt (ringkas) | Hasil dipakai? | Perubahan yang saya lakukan & alasannya |
 |----|---------|----------|------------------|----------------|------------------------------------------|
-| 1 | | | | | |
+| 1 | 13 Des 2026 | Claude | Minta penjelasan cara memisahkan logika konversi input form (teks → int/double/tanggal) dari ViewModel, dan kenapa dibuat class statis terpisah (`KonversiForm`). | Sebagian | Class dibuat `const KonversiForm._()` supaya tidak bisa dibuat objek. `bacaUsia` sengaja dibiarkan melempar `FormatException` kalau teks bukan angka, supaya lupa validasi ketahuan dan tidak diam-diam salah. `bacaBerat` saya tambah `replaceAll(',', '.')` supaya "2,5" dan "2.5" sama-sama terbaca, dan teks kosong jadi `null` karena berat opsional. `bacaTanggal` memakai `tryParse` supaya data rusak tidak membuat crash. |
+| 2 | 13 Des 2026 | Claude | Minta penjelasan konsep "kotak" (satu kunjungan = gabungan hewan + jadwal + nama jenis) dan kenapa isinya `final` semua (`KotakKunjungan`). | Ya | Field saya sesuaikan dengan kebutuhan layar (`teksUsia` sudah dihitung, `namaJenis` bernilai "-" kalau jenis tidak ketemu). Saya tambah getter `catatanTampil` dan `bisaAksesCatatan`, karena catatan dokter hanya boleh tampil kalau kunjungan sudah selesai, tapi datanya tetap tersimpan kalau centang dibatalkan. |
+| 3 | 13 Des 2026 | Claude | Minta penjelasan logika menyambung tiga daftar terpisah (hewan, jadwal, jenis) jadi satu daftar kotak yang terurut (`PenyusunKotak.sambung` dan `urutkan`). | Sebagian | Saya pahami pakai dua Map (`hewanPerId`, `namaJenisPerId`) supaya pencarian lewat id, bukan loop bersarang. Jadwal yatim (hewan tidak ada) atau yang belum punya id saya lewati dengan `continue`. `urutkan` saya buat mengembalikan salinan (`List.of`), bukan mengubah daftar asli. Urutan: belum selesai di atas, selesai di bawah, lalu `idJadwal` terbesar di atas. |
+| 4 | 16 Des 2026 | Claude | Minta penjelasan state `_kotakTerpilih` (kotak yang sedang dibuka) beserta `pilihKotak()` dan cara menjaganya tetap sinkron setelah data dimuat ulang. | Ya | Saya tambah `_segarkanKotakTerpilih()` yang dipanggil setelah `_daftarKotak` disusun ulang: kotak lama dicari lagi lewat `idJadwal`. Kalau sudah terhapus hasilnya `null`. Tanpa ini, layar detail bisa menampilkan data basi. View hanya membaca lewat getter `kotakTerpilih`. |
+| 5 | 16 Des 2026 | Claude | Minta penjelasan alur aksi `editSpesifikasi()`: validasi, ambil data lama, update hewan, update jadwal, rollback kalau gagal. | Sebagian | Tanggal masa lalu saya izinkan saat Edit (`cekTanggalMasaLalu: false`). `selesai` dan `catatan` diambil dari `jadwalLama` supaya tidak berubah. Kalau update jadwal gagal, data hewan dikembalikan lewat `_pulihkanHewan(hewanLama)`. Ada pengaman `if (_sedangMenyimpan) return false` supaya tidak terkirim dua kali. Jamnya dibuang (`DateTime(y, m, d)`). Saya cek dengan test 18–20 di `edit_dan_centang_test.dart`. |
 
 ## Refleksi singkat
-- Bagian yang paling banyak dibantu AI:
-- Kesalahan AI yang saya temukan dan perbaiki:
-- Hal yang saya pelajari:
+- Bagian yang paling banyak dibantu AI: [isi, misalnya penjelasan alur rollback di `editSpesifikasi` dan penyusunan `PenyusunKotak.sambung`]
+- Kesalahan AI yang saya temukan dan perbaiki: [ISI SENDIRI dengan kejadian nyata, misalnya AI lupa menangani koma pada berat, atau lupa menjaga `selesai`/`catatan` saat edit]
+- Hal yang saya pelajari: [isi, misalnya memisahkan logika konversi dan penyusunan data dari ViewModel supaya mudah dites, state hanya diubah di ViewModel, dan aksi yang butuh dua langkah simpan perlu rollback]
