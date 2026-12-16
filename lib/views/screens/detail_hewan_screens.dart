@@ -86,9 +86,6 @@ class DetailHewanScreens extends StatelessWidget {
           );
         }
 
-        final bool adaCatatan =
-            kotak.catatan != null && kotak.catatan!.trim().isNotEmpty;
-
         return Scaffold(
           appBar: AppBar(
             title: Text(kotak.nama),
@@ -156,12 +153,13 @@ class DetailHewanScreens extends StatelessWidget {
                                 fontWeight: FontWeight.bold,
                               ),
                             ),
-                            TextButton.icon(
-                              onPressed: () =>
-                                  _tampilkanDialogEditCatatan(context, kotak),
-                              icon: const Icon(Icons.note_alt_outlined),
-                              label: const Text('Edit Catatan'),
-                            ),
+                                                        if (kotak.bisaAksesCatatan)
+                              TextButton.icon(
+                                onPressed: () =>
+                                    _tampilkanDialogEditCatatan(context, kotak),
+                                icon: const Icon(Icons.note_alt_outlined),
+                                label: const Text('Edit Catatan'),
+                              ),
                           ],
                         ),
                         const Divider(),
@@ -172,13 +170,23 @@ class DetailHewanScreens extends StatelessWidget {
                         Text(
                           'Status: ${kotak.selesai ? 'Selesai' : 'Belum Selesai'}',
                         ),
-                        if (adaCatatan) ...[
-                          const SizedBox(height: 8),
+                                                const SizedBox(height: 8),
+                        if (!kotak.bisaAksesCatatan)
+                          const Text(
+                            'Catatan dokter bisa diisi setelah kunjungan selesai '
+                            '(centang selesai dulu).',
+                            style: TextStyle(fontStyle: FontStyle.italic),
+                          )
+                        else if (kotak.catatanTampil != null)
                           Text(
-                            'Catatan: ${kotak.catatan}',
+                            'Catatan: ${kotak.catatanTampil}',
                             style: const TextStyle(fontStyle: FontStyle.italic),
+                          )
+                        else
+                          const Text(
+                            'Belum ada catatan dokter.',
+                            style: TextStyle(fontStyle: FontStyle.italic),
                           ),
-                        ],
                       ],
                     ),
                   ),

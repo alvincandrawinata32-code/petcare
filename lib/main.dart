@@ -8,7 +8,7 @@ import 'package:petcare/data/repositories/sqflite_jenis_repository.dart';
 import 'package:petcare/viewmodels/pet_viewmodel.dart';
 import 'package:petcare/views/screens/dashboard_screens.dart';
 import 'package:sqflite_common_ffi/sqflite_ffi.dart';
-import 'package:petcare/views/tema_petCare.dart';
+import 'package:petcare/views/tema_petcare.dart';
 
 void main() {
   WidgetsFlutterBinding.ensureInitialized();

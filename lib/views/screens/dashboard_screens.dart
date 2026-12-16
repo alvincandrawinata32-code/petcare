@@ -47,7 +47,7 @@ class DashboardScreen extends StatelessWidget {
     return ListenableBuilder(
       listenable: viewModel,
       builder: (BuildContext context, Widget? _) {
-        final KotakKunjungan? terdekat = viewModel.jadwalTerdekat;
+        final List<KotakKunjungan> belum = viewModel.jadwalBelumSelesai;
 
         return Scaffold(
           appBar: AppBar(
@@ -125,33 +125,34 @@ class DashboardScreen extends StatelessWidget {
                   style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
                 ),
                 const SizedBox(height: 8),
-                if (terdekat == null)
+                                if (belum.isEmpty)
                   const Text('Belum ada jadwal pemeriksaan.')
                 else
-                  KartuHewan(
-                    kotak: terdekat,
-                    onTap: () {
-                      viewModel.pilihKotak(terdekat);
-                      Navigator.push(
+                  for (final KotakKunjungan kotak in belum)
+                    KartuHewan(
+                      kotak: kotak,
+                      onTap: () {
+                        viewModel.pilihKotak(kotak);
+                        Navigator.push(
+                          context,
+                          MaterialPageRoute(
+                            builder: (_) =>
+                                DetailHewanScreens(viewModel: viewModel),
+                          ),
+                        );
+                      },
+                      onToggleSelesai: () => _toggleSelesai(context, kotak),
+                      onUbah: () => Navigator.push(
                         context,
                         MaterialPageRoute(
-                          builder: (_) =>
-                              DetailHewanScreens(viewModel: viewModel),
-                        ),
-                      );
-                    },
-                    onToggleSelesai: () => _toggleSelesai(context, terdekat),
-                    onUbah: () => Navigator.push(
-                      context,
-                      MaterialPageRoute(
-                        builder: (_) => FormHewanScreens(
-                          viewModel: viewModel,
-                          kotakEdit: terdekat,
+                          builder: (_) => FormHewanScreens(
+                            viewModel: viewModel,
+                            kotakEdit: kotak,
+                          ),
                         ),
                       ),
+                      onHapus: () => _konfirmasiHapus(context, kotak),
                     ),
-                    onHapus: () => _konfirmasiHapus(context, terdekat),
-                  ),
               ],
             ),
           ),

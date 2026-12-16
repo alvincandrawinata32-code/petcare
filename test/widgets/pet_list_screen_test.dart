@@ -81,6 +81,29 @@ void main() {
       expect(find.text('Coco'), findsOneWidget);
     });
 
+    
+    testWidgets('2b. Pengingat menampilkan semua yang belum selesai',
+        (tester) async {
+      await siapkanData();
+      final int idRoki = await fake.insertHewan(const Hewan(
+        idJenis: 4,
+        nama: 'Roki',
+        usiaBulan: 12,
+        jenisKelamin: 'Jantan',
+      ));
+      await fake.insertJadwal(JadwalPerawatan(
+        idHewan: idRoki,
+        jenisPerawatan: 'Cek Gigi',
+        tanggal: DateTime(2026, 12, 22),
+      ));
+      await vm.muatData();
+      await pasang(tester, DashboardScreen(viewModel: vm));
+
+      expect(find.text('Coco'), findsOneWidget);
+      expect(find.text('Roki'), findsOneWidget);
+      expect(find.text('Mochi'), findsNothing);
+    });
+
     testWidgets('2. Angka statistik dan pengingat berasal dari ViewModel',
         (tester) async {
       await siapkanData();
@@ -203,23 +226,27 @@ void main() {
       expect(find.text('Status: Selesai'), findsOneWidget);
     });
 
-    testWidgets('11. Catatan ditolak untuk kunjungan belum selesai',
+        testWidgets('11. Belum selesai: tombol Edit Catatan tidak ada',
         (tester) async {
       await siapkanData();
       vm.pilihKotak(vm.daftarKotak.first); // Coco, belum selesai
       await pasang(tester, DetailHewanScreens(viewModel: vm));
 
-      await tester.tap(find.text('Edit Catatan'));
-      await tester.pumpAndSettle();
-      await tester.enterText(find.byType(TextField), 'Bawa buku vaksin');
-      await tester.tap(find.text('Simpan'));
-      await tester.pumpAndSettle();
+      expect(find.text('Edit Catatan'), findsNothing);
+      expect(find.textContaining('setelah kunjungan selesai'), findsOneWidget);
+    });
 
-      expect(
-        find.text('Catatan dokter hanya bisa diisi setelah kunjungan selesai.'),
-        findsOneWidget,
-      );
-      expect(vm.pesanGalatAksi, isNull);
+    testWidgets('11b. Setelah dicentang, tombol Edit Catatan muncul',
+        (tester) async {
+      await siapkanData();
+      vm.pilihKotak(vm.daftarKotak.first);
+      await pasang(tester, DetailHewanScreens(viewModel: vm));
+
+      await vm.ubahSelesai(vm.kotakTerpilih!);
+      await tester.pump();
+
+      expect(find.text('Edit Catatan'), findsOneWidget);
+      expect(find.text('Belum ada catatan dokter.'), findsOneWidget);
     });
 
     testWidgets('12. Catatan tersimpan dan langsung tampil di Detail',

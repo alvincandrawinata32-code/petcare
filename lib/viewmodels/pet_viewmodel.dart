@@ -83,6 +83,20 @@ class PetViewModel extends ChangeNotifier {
     return terdekat;
   }
 
+  
+  // Semua kunjungan yang BELUM selesai, tanggal paling awal di atas.
+  // Tanggal sama: id_jadwal lebih kecil (dibuat lebih dulu) di atas.
+  List<KotakKunjungan> get jadwalBelumSelesai {
+    final List<KotakKunjungan> hasil =
+        _daftarKotak.where((KotakKunjungan k) => !k.selesai).toList();
+    hasil.sort((KotakKunjungan a, KotakKunjungan b) {
+      final int banding = a.tanggal.compareTo(b.tanggal);
+      if (banding != 0) return banding;
+      return a.idJadwal.compareTo(b.idJadwal);
+    });
+    return hasil;
+  }
+
   // Operasi async bisa selesai setelah layar ditutup. Kalau ViewModel sudah
   // dibuang, memanggil notifyListeners() akan error, jadi dijaga.
   bool _dibuang = false;

@@ -16,7 +16,7 @@ void main() {
     await tester.pumpWidget(MyApp(viewModel: viewModel));
     await tester.pumpAndSettle();
 
-    expect(find.text('Hewan Peliharaanku'), findsOneWidget);
+    expect(find.text('PetCare'), findsOneWidget);
     expect(find.text('Lihat Semua Peliharaan'), findsOneWidget);
     expect(find.text('Pengingat Jadwal Pemeriksaan'), findsOneWidget);
   });

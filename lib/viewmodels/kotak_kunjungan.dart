@@ -34,4 +34,16 @@ class KotakKunjungan {
   final String tanggal; // "YYYY-MM-DD"
   final String? catatan;
   final bool selesai;
+
+  
+  // Catatan dokter hanya bisa diakses setelah kunjungan selesai.
+  // Datanya tetap tersimpan kalau centang dibatalkan, hanya tidak ditampilkan.
+  bool get bisaAksesCatatan => selesai;
+
+  // Catatan yang boleh ditampilkan: null kalau belum selesai atau kosong.
+  String? get catatanTampil {
+    final String? isi = catatan;
+    if (!selesai || isi == null || isi.trim().isEmpty) return null;
+    return isi;
+  }
 }
